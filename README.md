@@ -16,10 +16,20 @@ Over one hundred million people coordinate their lives in Swahili, yet no benchm
 
 ```bash
 pip install kipimo
-kipimo tasks > tasks.jsonl        # feed to your agent however you like
-kipimo template > preds.jsonl     # fill "prediction": [...] per id
-kipimo score preds.jsonl          # per-type + overall report
+kipimo tasks --blind > tasks.jsonl   # golds removed: this is what the model sees
+kipimo template > preds.jsonl        # fill "prediction": [...] per id
+kipimo score preds.jsonl             # per-type + overall report (strict and lenient)
 ```
+
+**Give a model only `kipimo tasks --blind`.** Plain `kipimo tasks` includes the gold answers, for scorers and auditors; an agent handed that file can read them. `kipimo run` always sends blinded tasks.
+
+### Scoring (v0.5)
+
+- **Strict** (the headline figures, unchanged since v0.1, so earlier results stay comparable): exact match, case-insensitive, or set F1.
+- **Lenient** (reported separately under `lenient`): a `/` in a gold separates alternatives (`credit/loan` accepts `loan`), and singular/plural differences are ignored (`form` = `forms`).
+- **Cascade vocabulary.** `cascade_routing` tasks now carry the sector labels the routing table uses (`agriculture, civic, finance, health, procurement`) in `options`. Without them the task measured recall of a label set the input never shows. Results from v0.4 or earlier on `cascade_routing` were measured without the list; `kipimo tasks --no-vocab` reproduces that presentation. The packaged data file is unchanged (sha256 `d441eedd…`).
+
+Background: [issue #16](https://github.com/gabrielmahia/kipimo/issues/16).
 
 The harness never calls a model — you generate predictions with whatever system you're evaluating; kipimo only scores. Any lab can publish comparable numbers.
 

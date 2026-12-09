@@ -7,7 +7,8 @@ sources (the stack registry; the africa-coord-bus routing table), never from
 memory.
 
 Usage:
-    kipimo tasks                 # emit the task set (JSONL) to stdout
+    kipimo tasks --blind         # emit the task set (JSONL) without golds — give THIS to a model
+    kipimo tasks                 # emit the task set with golds (for scorers and auditors)
     kipimo template              # emit an empty predictions file to fill in
     kipimo score preds.jsonl     # score predictions against gold
     kipimo run generators.json   # run targets in parallel -> ranked scorecard
@@ -23,7 +24,7 @@ import sys
 from collections import defaultdict
 from importlib import resources
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 DISCLAIMER = ("kipimo v0.1 is a SEED benchmark (46 tasks). Swahili phrasing is "
               "simple-register and pending native-speaker review (issue #1). "
@@ -38,6 +39,54 @@ def load_tasks() -> list[dict]:
 
 def _norm(s: str) -> str:
     return " ".join(str(s).lower().split())
+
+
+def sector_vocabulary(tasks: list[dict] | None = None) -> list[str]:
+    """The sector labels cascade_routing golds are drawn from (africa-coord-bus routing table).
+
+    Exposed to the examinee as ``options`` so cascade_routing measures routing
+    judgement rather than recall of a label set the input never shows (issue #16).
+    """
+    tasks = load_tasks() if tasks is None else tasks
+    return sorted({_norm(g) for t in tasks if t["type"] == "cascade_routing" for g in t["gold"]})
+
+
+def present_task(task: dict, *, blind: bool = False, vocab: bool = True,
+                 sectors: list[str] | None = None) -> dict:
+    """Return the task as an examinee should see it.
+
+    ``blind`` drops the gold answer. ``vocab`` fills ``options`` for
+    cascade_routing with the sector vocabulary when the task has none. The
+    packaged v0.1 data file is never modified, so its sha256 stays stable.
+    """
+    out = dict(task)
+    if blind:
+        out.pop("gold", None)
+    if vocab and out["type"] == "cascade_routing" and not out.get("options"):
+        out["options"] = list(sectors if sectors is not None else sector_vocabulary())
+    return out
+
+
+def _singular(word: str) -> str:
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def _lenient_forms(s: str) -> set[str]:
+    """All accepted lenient forms of one gold or prediction string.
+
+    A ``/`` in a gold separates alternatives (``credit/loan`` accepts either),
+    and each word is reduced to a naive singular (``forms`` == ``form``).
+    """
+    forms = set()
+    for alt in str(s).split("/"):
+        n = _norm(alt)
+        if n:
+            forms.add(" ".join(_singular(w) for w in n.split()))
+    return forms
 
 
 def score_one(task: dict, pred: list[str]) -> float:
@@ -55,6 +104,27 @@ def score_one(task: dict, pred: list[str]) -> float:
     raise ValueError(f"unknown metric {task['metric']}")
 
 
+def score_one_lenient(task: dict, pred: list[str]) -> float:
+    """Lenient companion to :func:`score_one`, reported separately (issue #16).
+
+    Golds containing ``/`` count as alternatives, and singular/plural differences
+    are ignored. The strict metric is unchanged so earlier numbers stay comparable.
+    """
+    if task["metric"] in ("exact", "exact_ci"):
+        if not pred:
+            return 0.0
+        gold = set().union(*(_lenient_forms(g) for g in task["gold"]))
+        return 1.0 if _lenient_forms(pred[0]) & gold else 0.0
+    if task["metric"] == "set_f1":
+        gs = {min(_lenient_forms(g)) for g in task["gold"] if _lenient_forms(g)}
+        ps = {min(_lenient_forms(x)) for x in (pred or []) if _lenient_forms(x)}
+        if not ps:
+            return 0.0
+        tp = len(gs & ps)
+        return 0.0 if tp == 0 else 2 * (tp / len(ps)) * (tp / len(gs)) / (tp / len(ps) + tp / len(gs))
+    raise ValueError(f"unknown metric {task['metric']}")
+
+
 def score_file(path: str) -> dict:
     preds = {}
     with open(path, encoding="utf-8") as f:
@@ -64,18 +134,26 @@ def score_file(path: str) -> dict:
                 preds[row["id"]] = row.get("prediction", [])
     tasks = load_tasks()
     by_type: dict[str, list[float]] = defaultdict(list)
+    lenient: dict[str, list[float]] = defaultdict(list)
     missing = []
     for t in tasks:
         if t["id"] not in preds:
             missing.append(t["id"])
             by_type[t["type"]].append(0.0)
+            lenient[t["type"]].append(0.0)
         else:
             by_type[t["type"]].append(score_one(t, preds[t["id"]]))
+            lenient[t["type"]].append(score_one_lenient(t, preds[t["id"]]))
     report = {k: round(sum(v) / len(v), 4) for k, v in by_type.items()}
     allv = [x for v in by_type.values() for x in v]
     report["overall"] = round(sum(allv) / len(allv), 4)
     report["n_tasks"] = len(tasks)
     report["n_missing"] = len(missing)
+    len_report = {k: round(sum(v) / len(v), 4) for k, v in lenient.items()}
+    alll = [x for v in lenient.values() for x in v]
+    len_report["overall"] = round(sum(alll) / len(alll), 4)
+    # Separate metric: slash-alternatives + singular/plural. Strict figures above are unchanged.
+    report["lenient"] = len_report
     return report
 
 
@@ -83,7 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="kipimo", description=__doc__.split("\n")[0],
                                 epilog=DISCLAIMER)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("tasks", help="emit task set JSONL to stdout")
+    tk = sub.add_parser("tasks", help="emit task set JSONL to stdout")
+    tk.add_argument("--blind", action="store_true",
+                    help="omit gold answers (use this output as model input)")
+    tk.add_argument("--no-vocab", action="store_true",
+                    help="do not add the sector vocabulary to cascade_routing options (v0.4 behaviour)")
     tp = sub.add_parser("targets", help="emit scorecard target registry JSONL to stdout")
     tp.add_argument("--family", choices=("closed-api", "open-weight", "small-open"),
                     default=None, help="filter by target family")
@@ -109,8 +191,14 @@ def main(argv: list[str] | None = None) -> int:
         for t in list_targets(args.family):
             print(json.dumps(t, ensure_ascii=False))
     elif args.cmd == "tasks":
-        for t in load_tasks():
-            print(json.dumps(t, ensure_ascii=False))
+        tasks = load_tasks()
+        sectors = sector_vocabulary(tasks)
+        for t in tasks:
+            print(json.dumps(present_task(t, blind=args.blind, vocab=not args.no_vocab,
+                                          sectors=sectors), ensure_ascii=False))
+        if not args.blind:
+            print("Note: this output includes gold answers. Give a model `kipimo tasks --blind`.",
+                  file=sys.stderr)
     elif args.cmd == "template":
         for t in load_tasks():
             print(json.dumps({"id": t["id"], "prediction": []}))

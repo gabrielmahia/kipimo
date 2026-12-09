@@ -28,7 +28,7 @@ Usage
     export KIPIMO_MODEL="kimi-k2.6"                        # or any served id
     #
     # 3. Generate predictions, then score with kipimo:
-    kipimo tasks > tasks.jsonl
+    kipimo tasks --blind > tasks.jsonl
     python examples/generate_predictions.py tasks.jsonl > preds.jsonl
     kipimo score preds.jsonl
 
@@ -101,7 +101,10 @@ def main(argv: list[str]) -> int:
 
     for t in tasks:
         try:
-            raw = call_model(base_url, api_key, model, t["input"])
+            prompt = t["input"]
+            if t.get("options"):
+                prompt += "\nChagua kutoka: " + ", ".join(t["options"])
+            raw = call_model(base_url, api_key, model, prompt)
             pred = parse_prediction(t["type"], raw)
         except Exception as e:
             print(f"# {t['id']} failed: {e}", file=sys.stderr)

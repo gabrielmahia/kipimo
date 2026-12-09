@@ -39,14 +39,18 @@ import tempfile
 import time
 from pathlib import Path
 
-from .cli import load_tasks, score_file
+from .cli import load_tasks, present_task, score_file, sector_vocabulary
 from .targets import get_target, list_targets
 
 DEFAULT_TIMEOUT = 600  # seconds per target; generators are network-bound
 
 
 def _tasks_jsonl() -> str:
-    return "\n".join(json.dumps(t, ensure_ascii=False) for t in load_tasks())
+    """Tasks as generators see them: golds removed, sector vocabulary supplied (issue #16)."""
+    tasks = load_tasks()
+    sectors = sector_vocabulary(tasks)
+    return "\n".join(json.dumps(present_task(t, blind=True, sectors=sectors), ensure_ascii=False)
+                     for t in tasks)
 
 
 def run_target(target_id: str, command: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
@@ -95,7 +99,8 @@ def run_target(target_id: str, command: str, timeout: int = DEFAULT_TIMEOUT) -> 
                 "reason": f"unscoreable predictions: {type(e).__name__}: {e}"}
     finally:
         Path(path).unlink(missing_ok=True)
-    return {**base, "status": "ok", "score": report["overall"], "report": report,
+    return {**base, "status": "ok", "score": report["overall"],
+            "score_lenient": report["lenient"]["overall"], "report": report,
             "elapsed_s": round(time.time() - started, 1)}
 
 
@@ -125,8 +130,9 @@ def run_scorecard(generators: dict[str, str], timeout: int = DEFAULT_TIMEOUT,
         # coverage makes an incomplete run impossible to misread as complete
         "coverage": f"{len(ok)}/{registry_total} registry targets scored",
         "ranked": [{"target": r["target"], "score": r["score"],
+                    "score_lenient": r["score_lenient"],
                     "by_type": {k: v for k, v in r["report"].items()
-                                if k not in ("overall", "n_tasks", "n_missing")},
+                                if k not in ("overall", "n_tasks", "n_missing", "lenient")},
                     "n_missing": r["report"]["n_missing"]} for r in ranked],
         "untested": [{"target": r["target"], "status": r["status"],
                       "reason": r.get("reason", "")} for r in untested],
