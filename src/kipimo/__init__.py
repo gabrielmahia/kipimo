@@ -2,8 +2,11 @@
 
 from .cli import __version__ as __version__
 from .cli import load_tasks as load_tasks
+from .cli import present_task as present_task
 from .cli import score_file as score_file
 from .cli import score_one as score_one
+from .cli import score_one_lenient as score_one_lenient
+from .cli import sector_vocabulary as sector_vocabulary
 from .harness import run_scorecard as run_scorecard
 from .harness import run_target as run_target
 from .pareto import analyze as analyze
