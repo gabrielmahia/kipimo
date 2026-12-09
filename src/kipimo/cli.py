@@ -55,15 +55,20 @@ def present_task(task: dict, *, blind: bool = False, vocab: bool = True,
                  sectors: list[str] | None = None) -> dict:
     """Return the task as an examinee should see it.
 
-    ``blind`` drops the gold answer. ``vocab`` fills ``options`` for
-    cascade_routing with the sector vocabulary when the task has none. The
+    ``blind`` drops the gold answer. ``vocab`` fills ``options`` when the task has
+    none: the sector vocabulary for cascade_routing, and the public fleet catalog
+    (``baselines.FLEET``) for server_routing, the way a deployment lists its tools. The
     packaged v0.1 data file is never modified, so its sha256 stays stable.
     """
     out = dict(task)
     if blind:
         out.pop("gold", None)
-    if vocab and out["type"] == "cascade_routing" and not out.get("options"):
-        out["options"] = list(sectors if sectors is not None else sector_vocabulary())
+    if vocab and not out.get("options"):
+        if out["type"] == "cascade_routing":
+            out["options"] = list(sectors if sectors is not None else sector_vocabulary())
+        elif out["type"] == "server_routing":
+            from .baselines import FLEET  # public fleet listing, not derived from golds
+            out["options"] = sorted(FLEET)
     return out
 
 
@@ -165,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     tk.add_argument("--blind", action="store_true",
                     help="omit gold answers (use this output as model input)")
     tk.add_argument("--no-vocab", action="store_true",
-                    help="do not add the sector vocabulary to cascade_routing options (v0.4 behaviour)")
+                    help="do not add label sets to options (server catalog, sector vocabulary): v0.4 behaviour")
     tp = sub.add_parser("targets", help="emit scorecard target registry JSONL to stdout")
     tp.add_argument("--family", choices=("closed-api", "open-weight", "small-open"),
                     default=None, help="filter by target family")
