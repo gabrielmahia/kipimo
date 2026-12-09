@@ -1,74 +1,351 @@
-[
- {
-  "model": "claude-haiku-5-5",
-  "kaggle_score": 0.7428571428571429,
-  "rescored_strict": 0.7428571428571429,
-  "lenient": 0.8080745341614907,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.8,
-   "term_grounding": 0.714,
-   "cascade_routing": 0.596
+{
+ "date": "2026-12-09",
+ "source": "Kaggle Benchmarks model proxy, task version 1; runs 1, 3 and 4 (run 2 completed but is not retrievable: the CLI downloads only each model's latest run)",
+ "rescored_with": "kipimo.score_one from the downloaded logs; every run matched Kaggle's score exactly",
+ "models": [
+  {
+   "model": "gpt-5.4-mini-2026-03-17",
+   "runs": 3,
+   "strict": [
+    0.7853,
+    0.7333,
+    0.7551
+   ],
+   "strict_mean": 0.758,
+   "strict_min": 0.733,
+   "strict_max": 0.785,
+   "lenient_mean": 0.809,
+   "by_type_mean": {
+    "server_routing": 0.88,
+    "term_grounding": 0.643,
+    "cascade_routing": 0.552
+   }
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "runs": 3,
+   "strict": [
+    0.7551,
+    0.7551,
+    0.7551
+   ],
+   "strict_mean": 0.755,
+   "strict_min": 0.755,
+   "strict_max": 0.755,
+   "lenient_mean": 0.82,
+   "by_type_mean": {
+    "server_routing": 0.88,
+    "term_grounding": 0.643,
+    "cascade_routing": 0.533
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "runs": 3,
+   "strict": [
+    0.7429,
+    0.7161,
+    0.7275
+   ],
+   "strict_mean": 0.729,
+   "strict_min": 0.716,
+   "strict_max": 0.743,
+   "lenient_mean": 0.78,
+   "by_type_mean": {
+    "server_routing": 0.773,
+    "term_grounding": 0.714,
+    "cascade_routing": 0.599
+   }
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "runs": 3,
+   "strict": [
+    0.6587,
+    0.687,
+    0.6478
+   ],
+   "strict_mean": 0.664,
+   "strict_min": 0.648,
+   "strict_max": 0.687,
+   "lenient_mean": 0.73,
+   "by_type_mean": {
+    "server_routing": 0.733,
+    "term_grounding": 0.619,
+    "cascade_routing": 0.509
+   }
+  },
+  {
+   "model": "gpt-oss-120b",
+   "runs": 3,
+   "strict": [
+    0.6188,
+    0.7026,
+    0.658
+   ],
+   "strict_mean": 0.66,
+   "strict_min": 0.619,
+   "strict_max": 0.703,
+   "lenient_mean": 0.725,
+   "by_type_mean": {
+    "server_routing": 0.72,
+    "term_grounding": 0.619,
+    "cascade_routing": 0.526
+   }
+  },
+  {
+   "model": "gemini-3-flash-preview",
+   "runs": 3,
+   "strict": [
+    0.5518,
+    0.5945,
+    0.5446
+   ],
+   "strict_mean": 0.564,
+   "strict_min": 0.545,
+   "strict_max": 0.595,
+   "lenient_mean": 0.607,
+   "by_type_mean": {
+    "server_routing": 0.56,
+    "term_grounding": 0.547,
+    "cascade_routing": 0.609
+   }
   }
- },
- {
-  "model": "gemini-3-flash-preview",
-  "kaggle_score": 0.5518115942028985,
-  "rescored_strict": 0.5518115942028985,
-  "lenient": 0.5952898550724638,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.52,
-   "term_grounding": 0.571,
-   "cascade_routing": 0.626
-  }
- },
- {
-  "model": "gemini-3.8-flash",
-  "kaggle_score": 0.755072463768116,
-  "rescored_strict": 0.755072463768116,
-  "lenient": 0.8202898550724638,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.88,
-   "term_grounding": 0.643,
-   "cascade_routing": 0.533
-  }
- },
- {
-  "model": "gemma-4-31b-it",
-  "kaggle_score": 0.658695652173913,
-  "rescored_strict": 0.658695652173913,
-  "lenient": 0.7239130434782608,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.76,
-   "term_grounding": 0.571,
-   "cascade_routing": 0.471
-  }
- },
- {
-  "model": "gpt-5.4-mini-2026-03-17",
-  "kaggle_score": 0.7853002070393376,
-  "rescored_strict": 0.7853002070393376,
-  "lenient": 0.8505175983436853,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.92,
-   "term_grounding": 0.643,
-   "cascade_routing": 0.589
-  }
- },
- {
-  "model": "gpt-oss-120b",
-  "kaggle_score": 0.618840579710145,
-  "rescored_strict": 0.618840579710145,
-  "lenient": 0.6840579710144927,
-  "n": 46,
-  "by_type": {
-   "server_routing": 0.68,
-   "term_grounding": 0.571,
-   "cascade_routing": 0.495
-  }
+ ],
+ "runs": {
+  "run1": [
+   {
+    "model": "claude-haiku-5-5",
+    "kaggle_score": 0.7428571428571429,
+    "rescored_strict": 0.7428571428571429,
+    "lenient": 0.8080745341614907,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.8,
+     "term_grounding": 0.714,
+     "cascade_routing": 0.596
+    }
+   },
+   {
+    "model": "gemini-3-flash-preview",
+    "kaggle_score": 0.5518115942028985,
+    "rescored_strict": 0.5518115942028985,
+    "lenient": 0.5952898550724638,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.52,
+     "term_grounding": 0.571,
+     "cascade_routing": 0.626
+    }
+   },
+   {
+    "model": "gemini-3.8-flash",
+    "kaggle_score": 0.755072463768116,
+    "rescored_strict": 0.755072463768116,
+    "lenient": 0.8202898550724638,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.88,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.533
+    }
+   },
+   {
+    "model": "gemma-4-31b-it",
+    "kaggle_score": 0.658695652173913,
+    "rescored_strict": 0.658695652173913,
+    "lenient": 0.7239130434782608,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.76,
+     "term_grounding": 0.571,
+     "cascade_routing": 0.471
+    }
+   },
+   {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "kaggle_score": 0.7853002070393376,
+    "rescored_strict": 0.7853002070393376,
+    "lenient": 0.8505175983436853,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.92,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.589
+    }
+   },
+   {
+    "model": "gpt-oss-120b",
+    "kaggle_score": 0.618840579710145,
+    "rescored_strict": 0.618840579710145,
+    "lenient": 0.6840579710144927,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.68,
+     "term_grounding": 0.571,
+     "cascade_routing": 0.495
+    }
+   }
+  ],
+  "run3": [
+   {
+    "model": "claude-haiku-5-5",
+    "run_start": "2026-12-09T21:19:13.027146Z",
+    "kaggle_score": 0.7161490683229814,
+    "rescored_strict": 0.7161490683229814,
+    "lenient": 0.7596273291925466,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.76,
+     "term_grounding": 0.714,
+     "cascade_routing": 0.563
+    }
+   },
+   {
+    "model": "gemini-3-flash-preview",
+    "run_start": "2026-12-09T21:19:15.393688Z",
+    "kaggle_score": 0.5945134575569359,
+    "rescored_strict": 0.5945134575569359,
+    "lenient": 0.637991718426501,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.64,
+     "term_grounding": 0.5,
+     "cascade_routing": 0.621
+    }
+   },
+   {
+    "model": "gemini-3.8-flash",
+    "run_start": "2026-12-09T21:19:19.187558Z",
+    "kaggle_score": 0.755072463768116,
+    "rescored_strict": 0.755072463768116,
+    "lenient": 0.8202898550724638,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.88,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.533
+    }
+   },
+   {
+    "model": "gemma-4-31b-it",
+    "run_start": "2026-12-09T21:19:21.887068Z",
+    "kaggle_score": 0.6869565217391305,
+    "rescored_strict": 0.6869565217391305,
+    "lenient": 0.7521739130434782,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.76,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.514
+    }
+   },
+   {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "run_start": "2026-12-09T21:19:15.216780Z",
+    "kaggle_score": 0.7333333333333334,
+    "rescored_strict": 0.7333333333333334,
+    "lenient": 0.7768115942028986,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.84,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.533
+    }
+   },
+   {
+    "model": "gpt-oss-120b",
+    "run_start": "2026-12-09T21:19:13.027174Z",
+    "kaggle_score": 0.702639751552795,
+    "rescored_strict": 0.702639751552795,
+    "lenient": 0.7678571428571428,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.8,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.474
+    }
+   }
+  ],
+  "run4": [
+   {
+    "model": "claude-haiku-5-5",
+    "run_start": "2026-12-09T21:30:20.723988Z",
+    "kaggle_score": 0.727536231884058,
+    "rescored_strict": 0.727536231884058,
+    "lenient": 0.7710144927536232,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.76,
+     "term_grounding": 0.714,
+     "cascade_routing": 0.638
+    }
+   },
+   {
+    "model": "gemini-3-flash-preview",
+    "run_start": "2026-12-09T21:30:15.759543Z",
+    "kaggle_score": 0.5445652173913044,
+    "rescored_strict": 0.5445652173913044,
+    "lenient": 0.5880434782608696,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.52,
+     "term_grounding": 0.571,
+     "cascade_routing": 0.579
+    }
+   },
+   {
+    "model": "gemini-3.8-flash",
+    "run_start": "2026-12-09T21:30:18.057323Z",
+    "kaggle_score": 0.755072463768116,
+    "rescored_strict": 0.755072463768116,
+    "lenient": 0.8202898550724638,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.88,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.533
+    }
+   },
+   {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "run_start": "2026-12-09T21:30:20.118452Z",
+    "kaggle_score": 0.755072463768116,
+    "rescored_strict": 0.755072463768116,
+    "lenient": 0.7985507246376812,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.88,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.533
+    }
+   },
+   {
+    "model": "gpt-oss-120b",
+    "run_start": "2026-12-09T21:30:15.649849Z",
+    "kaggle_score": 0.6579710144927536,
+    "rescored_strict": 0.6579710144927536,
+    "lenient": 0.7231884057971014,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.68,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.61
+    }
+   },
+   {
+    "model": "gemma-4-31b-it",
+    "run_start": "2026-12-09T21:30:16.138155Z",
+    "kaggle_score": 0.6478260869565218,
+    "rescored_strict": 0.6478260869565218,
+    "lenient": 0.7130434782608696,
+    "n": 46,
+    "by_type": {
+     "server_routing": 0.68,
+     "term_grounding": 0.643,
+     "cascade_routing": 0.543
+    }
+   }
+  ]
  }
-]
+}

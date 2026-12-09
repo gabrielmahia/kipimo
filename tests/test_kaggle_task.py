@@ -40,7 +40,10 @@ def test_scoring_parity():
 
 
 def test_results_file_is_wellformed():
-    rows = json.loads((ROOT / "kaggle/results-2026-12-09.json").read_text())
-    assert len(rows) == 6
-    for r in rows:
-        assert abs(r["kaggle_score"] - r["rescored_strict"]) < 1e-9 and r["n"] == 46
+    data = json.loads((ROOT / "kaggle/results-2026-12-09.json").read_text())
+    assert len(data["models"]) == 6
+    for m in data["models"]:
+        assert m["runs"] == 3 and m["strict_min"] <= m["strict_mean"] <= m["strict_max"]
+    for run in data["runs"].values():
+        for r in run:
+            assert abs(r["kaggle_score"] - r["rescored_strict"]) < 1e-9 and r["n"] == 46
