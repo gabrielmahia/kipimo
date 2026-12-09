@@ -51,7 +51,16 @@ def test_present_task_blind_and_vocab():
     assert "gold" not in cas and cas["options"] == sector_vocabulary()
     assert "gold" in TASKS["cas-03"]  # original not mutated
     assert not present_task(TASKS["cas-03"], vocab=False).get("options")
-    assert present_task(TASKS["rt-01"], blind=True).get("options") is None
+    rt = present_task(TASKS["rt-01"], blind=True)
+    assert "mpesa-mcp" in rt["options"] and len(rt["options"]) >= 25
+    assert present_task(TASKS["rt-01"], vocab=False).get("options") is None
+
+
+def test_server_catalog_covers_every_routing_gold():
+    catalog = set(present_task(TASKS["rt-01"])["options"])
+    for t in TASKS.values():
+        if t["type"] == "server_routing":
+            assert set(t["gold"]) <= catalog, t["id"]
 
 
 def test_harness_never_sends_golds():

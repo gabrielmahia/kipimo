@@ -27,7 +27,7 @@ kipimo score preds.jsonl             # per-type + overall report (strict and len
 
 - **Strict** (the headline figures, unchanged since v0.1, so earlier results stay comparable): exact match, case-insensitive, or set F1.
 - **Lenient** (reported separately under `lenient`): a `/` in a gold separates alternatives (`credit/loan` accepts `loan`), and singular/plural differences are ignored (`form` = `forms`).
-- **Cascade vocabulary.** `cascade_routing` tasks now carry the sector labels the routing table uses (`agriculture, civic, finance, health, procurement`) in `options`. Without them the task measured recall of a label set the input never shows. Results from v0.4 or earlier on `cascade_routing` were measured without the list; `kipimo tasks --no-vocab` reproduces that presentation. The packaged data file is unchanged (sha256 `d441eedd…`).
+- **Label sets in `options`.** `server_routing` tasks carry the public fleet catalog (the server names a deployment would list as tools), and `cascade_routing` tasks carry the sector labels the routing table uses (`agriculture, civic, finance, health, procurement`). Without them both tasks measured recall of a label set the input never shows: a strong general model that has never seen this fleet scored 0/25 on routing because it answered "Finance, Telecommunications" rather than a server name. Results from v0.4 or earlier were measured without these lists; `kipimo tasks --no-vocab` reproduces that presentation. The packaged data file is unchanged (sha256 `d441eedd…`).
 
 Background: [issue #16](https://github.com/gabrielmahia/kipimo/issues/16).
 
