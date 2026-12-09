@@ -12,6 +12,8 @@ Over one hundred million people coordinate their lives in Swahili, yet no benchm
 
 **[Live leaderboard →](https://huggingface.co/spaces/gmahia/kipimo-leaderboard)** — score any model in your browser, no keys.
 
+**[On Kaggle Benchmarks →](https://www.kaggle.com/benchmarks/tasks/gmahia/kipimo-swahili-agent-tasks)** — the same 46 tasks run against hosted models; first results and caveats in [`kaggle/`](kaggle/README.md).
+
 ## Use it (any model, no API keys)
 
 ```bash
