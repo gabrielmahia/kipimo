@@ -11,6 +11,7 @@ Usage:
     kipimo tasks                 # emit the task set with golds (for scorers and auditors)
     kipimo template              # emit an empty predictions file to fill in
     kipimo score preds.jsonl     # score predictions against gold
+    kipimo compare --a a.jsonl --b b.jsonl   # paired test: is the gap real or noise?
     kipimo run generators.json   # run targets in parallel -> ranked scorecard
     kipimo analyze card.json     # -> Pareto frontier + cheapest sovereign qualifier
     kipimo targets               # emit the scorecard target registry (v0.2)
@@ -187,6 +188,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("predictions", help="JSONL with {id, prediction:[...]} rows")
     sp.add_argument("--stratify", action="store_true",
                     help="also report server_routing split by whether the request contains the server name")
+    cp = sub.add_parser("compare", help="paired comparison of two models on the same tasks: is the gap real or noise?")
+    cp.add_argument("--a", nargs="+", required=True, metavar="PREDS", help="model A predictions JSONL (several files = repeated runs)")
+    cp.add_argument("--b", nargs="+", required=True, metavar="PREDS", help="model B predictions JSONL (several files = repeated runs)")
     bp = sub.add_parser("baseline", help="emit a no-model reference predictions JSONL (server_routing only)")
     bp.add_argument("kind", choices=("lexical",), help="lexical: character-trigram match to server names")
     args = p.parse_args(argv)
@@ -213,6 +217,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"id": tid, "prediction": pred}))
         print("Note: server_routing only. Read ONLY the server_routing figure; the other task types are "
               "UNTESTED (unknown, not zero), so ignore 'overall'.", file=sys.stderr)
+    elif args.cmd == "compare":
+        from .compare import compare_files
+        rep = compare_files(args.a, args.b)
+        print(json.dumps(rep, indent=2))
+        if rep["a"]["missing"] or rep["b"]["missing"]:
+            print("Note: missing answers scored 0. If a whole task type is missing, it was UNTESTED and this comparison is not valid.", file=sys.stderr)
+        print(f"\n{DISCLAIMER}", file=sys.stderr)
     elif args.cmd == "analyze":
         from .pareto import analyze
         with open(args.scorecard, encoding="utf-8") as f:
