@@ -127,6 +127,21 @@ tested the model" is how an evaluation starts measuring its own assumptions
 instead of reality. Every scorecard also reports `coverage`, so a partial run
 cannot be misread as a ranking of the field.
 
+## Is the gap real? (`kipimo compare`)
+
+With 46 tasks, two models can differ by several points through luck alone. `kipimo compare` looks at each task both models answered and reports the difference, a 95% interval, a
+p-value and a verdict. "Too close to call" means exactly that; it does not mean the models are equal.
+
+```bash
+kipimo compare --a model_a.jsonl --b model_b.jsonl
+kipimo compare --a a_run1.jsonl a_run2.jsonl --b b_run1.jsonl b_run2.jsonl   # repeated runs
+```
+
+Repeated runs are averaged within each task, because three runs of 46 tasks are still 46 tasks. If you compare many pairs of models, expect about one false "higher" in twenty.
+46 tasks can only settle large gaps. In a simulation of two models scoring around 72% with independent errors, a true 10-point gap was called about 1 time in 7, and a 25-point gap about
+3 times in 4. Models that tend to fail the same tasks do better than that. Settling small gaps needs more tasks, not more runs.
+Method: Miller 2024, [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640).
+
 ## From leaderboard to deployment decision (`kipimo analyze`)
 
 A ranking says which model scored highest. Institutions need a different answer:
